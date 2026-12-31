@@ -12,11 +12,11 @@ game.buy = (pid,n) => {
   const S = G.state, p = G.P[pid], cost = p.cost*n;
   if (p.level > S.level || S.money < cost || (p.cold && !S.units.some(u => u.type==='fridge'))) return false;
   spend(cost); S.orders.push({pid, n});
-  UI.beep(520); UI.toast(`${n} × ${p.name} ordered. The truck will bring it to the back.`, 'good'); game.save(); return true;
+  UI.beep(520); UI.toast(`${n} × ${p.name} order ho gaya. Truck peeche laayega.`, 'good'); game.save(); return true;
 };
 game.loan = () => {
   const S = G.state; if (S.loan || S.money >= 100) return;
-  S.loan = 550; S.money += 500; UI.toast('₹500 udhaar received. ₹550 will be repaid at closing time.'); game.save();
+  S.loan = 550; S.money += 500; UI.toast('₹500 udhaar mil gaya. Raat ko ₹550 lautane honge.'); game.save();
 };
 game.setPrice = (pid,v) => {
   const S = G.state, p = G.P[pid];
@@ -27,11 +27,11 @@ game.setPrice = (pid,v) => {
 const toGodown = (pid,n) => { G.state.godown[pid] = (G.state.godown[pid]||0)+n; };
 game.lift = i => {
   const c = G.state.cartons[i]; if (!c) return;
-  if (G.carry) { UI.toast('Your hands are full. Put it in the godown first.', 'bad'); return; }
+  if (G.carry) { UI.toast('Haath bhare hain. Pehle godown mein rakho.', 'bad'); return; }
   G.state.cartons.splice(i,1); G.carry = {pid:c.pid, qty:c.n, box:true};
   G.city.cartons(); showHeld(); UI.beep(440); game.save();
 };
-const putAway = () => { toGodown(G.carry.pid, G.carry.qty); G.carry = null; showHeld(); UI.beep(600); UI.toast('Stored in the godown', 'good'); game.save(); };
+const putAway = () => { toGodown(G.carry.pid, G.carry.qty); G.carry = null; showHeld(); UI.beep(600); UI.toast('Godown mein rakh diya', 'good'); game.save(); };
 game.take = pid => {
   if (G.carry) toGodown(G.carry.pid, G.carry.qty);
   const n = Math.min(G.CAP, G.state.godown[pid]||0);
@@ -48,18 +48,18 @@ function showHeld(){
 game.place = (u,k) => {
   const S = G.state, unit = S.units[u], s = unit.slots[k], c = G.carry; if (!c) return false;
   const p = G.P[c.pid];
-  if (p.cold !== (unit.type==='fridge')) { UI.toast(p.cold ? `${p.name} needs a fridge` : 'The fridge is only for milk and cold drinks', 'bad'); return false; }
-  if (s.pid !== c.pid && s.qty > 0) { UI.toast('Another product is here. Press Q to clear it, or use an empty space.', 'bad'); return false; }
+  if (p.cold !== (unit.type==='fridge')) { UI.toast(p.cold ? `${p.name} fridge mein hi rakhna` : 'Fridge sirf doodh aur cold drink ke liye hai', 'bad'); return false; }
+  if (s.pid !== c.pid && s.qty > 0) { UI.toast('Yahan dusra maal hai. Q dabakar hatao ya khali jagah chuno.', 'bad'); return false; }
   s.pid = c.pid;
   const n = Math.min(c.qty, G.CAP - s.qty);
-  if (!n) { UI.toast('This space is full'); return false; }
+  if (!n) { UI.toast('Yeh jagah full hai'); return false; }
   s.qty += n; c.qty -= n; if (!c.qty) G.carry = null;
   G.world.refreshSlot(S,u,k); showHeld(); UI.beep(700); game.save(); return true;
 };
 game.clearSlot = (u,k) => {
   const s = G.state.units[u].slots[k]; if (!s.pid) return;
   if (s.qty) toGodown(s.pid, s.qty);
-  s.pid = null; s.qty = 0; G.world.refreshSlot(G.state,u,k); UI.toast('Moved back to the godown'); game.save();
+  s.pid = null; s.qty = 0; G.world.refreshSlot(G.state,u,k); UI.toast('Godown mein wapas rakh diya'); game.save();
 };
 game.returnItems = c => { c.items.forEach(i => toGodown(i.pid, i.qty)); c.items = []; };
 game.completeSale = c => {
@@ -69,25 +69,25 @@ game.completeSale = c => {
   S.money += total; S.income += total; S.lifetime += total; S.served++; S.todayServed++;
   game.rep(S.soundbox ? .8 : .6); c.state = 'paid';
   G.customers.leave(c, 'Dhanyavaad! 🙏');
-  UI.beep(990,.2); UI.toast(`+${R(total)} from ${c.name}`, 'good'); game.save(); return true;
+  UI.beep(990,.2); UI.toast(`+${R(total)} ${c.name} se`, 'good'); game.save(); return true;
 };
 
 // ---------- upgrades ----------
 const newUnit = type => ({type, slots:Array.from({length:6}, () => ({pid:null, qty:0}))});
 game.upgrades = () => {
   const S = G.state, L = G.LEVELS[S.level], next = G.LEVELS[S.level+1];
-  const full = S.units.length >= L.units ? 'Expand first' : '';
+  const full = S.units.length >= L.units ? 'Pehle dukaan badhao' : '';
   const shelves = S.units.filter(u => u.type==='shelf').length, fridges = S.units.length - shelves;
   return [
-    {id:'shelf', name:`New shelf (${shelves} owned)`, desc:`6 more product spaces. ${S.units.length}/${L.units} units used.`, cost:600+(shelves-2)*350, blocked:full},
-    {id:'fridge', name:`Refrigerator (${fridges} owned)`, desc:'Sell Amul, Mother Dairy, Coca-Cola and Pepsi.', cost:1500+fridges*1200, blocked:full},
-    next ? {id:'expand', name:`Expand to ${next.name}`, desc:`Bigger floor, more units and products. Rent becomes ${R(next.rent)}/day. Needs ★ ${S.level*15+25}.`, cost:next.cost, blocked:S.rep < S.level*15+25 ? `Needs ★ ${S.level*15+25}` : ''}
-         : {id:'expand', name:"India's biggest supermarket", desc:'You reached the top level.', cost:0, done:true},
-    {id:'decor', name:'Festive decoration', desc:'Rangoli, diyas and lights. +8 reputation.', cost:900, done:S.decor},
-    {id:'soundbox', name:'UPI soundbox', desc:'Faster UPI confirmation and more UPI customers.', cost:1200, done:S.soundbox},
-    {id:'pos', name:'Billing upgrade: POS + scanner', desc:'Scan all at once, automatic change, faster cashier.', cost:4000, done:S.pos},
-    {id:'cashier', name:'Hire a cashier', desc:`Bills customers for you. Wage ${R(G.WAGE.cashier)}/day.`, cost:2000, done:S.cashier},
-    {id:'stocker', name:`Hire a stock boy (${S.stocker}/3)`, desc:`Restocks shelves from the godown. Wage ${R(G.WAGE.stocker)}/day.`, cost:1500+S.stocker*1500, done:S.stocker>=3}
+    {id:'shelf', name:`Naya shelf (${shelves} hain)`, desc:`6 aur cheezon ki jagah. ${S.units.length}/${L.units} units bhare.`, cost:600+(shelves-2)*350, blocked:full},
+    {id:'fridge', name:`Fridge (${fridges} hain)`, desc:'Amul, Mother Dairy, Coca-Cola aur Pepsi becho.', cost:1500+fridges*1200, blocked:full},
+    next ? {id:'expand', name:`${next.name} banao`, desc:`Badi jagah, zyada maal. Kiraya ${R(next.rent)}/din. ★ ${S.level*15+25} chahiye.`, cost:next.cost, blocked:S.rep < S.level*15+25 ? `★ ${S.level*15+25} chahiye` : ''}
+         : {id:'expand', name:'India ka sabse bada supermarket', desc:'Aap top par pahunch gaye!', cost:0, done:true},
+    {id:'decor', name:'Tyohaar ki sajawat', desc:'Rangoli, diye aur lights. +8 rating.', cost:900, done:S.decor},
+    {id:'soundbox', name:'UPI soundbox', desc:'UPI jaldi confirm hoga, UPI wale grahak badhenge.', cost:1200, done:S.soundbox},
+    {id:'pos', name:'Billing machine: POS + scanner', desc:'Ek saath scan, auto chhutta, tez cashier.', cost:4000, done:S.pos},
+    {id:'cashier', name:'Cashier rakho', desc:`Grahak ka bill woh banayega. Tankha ${R(G.WAGE.cashier)}/din.`, cost:2000, done:S.cashier},
+    {id:'stocker', name:`Chhotu rakho (${S.stocker}/3)`, desc:`Carton utarega aur shelf bharega. Tankha ${R(G.WAGE.stocker)}/din.`, cost:1500+S.stocker*1500, done:S.stocker>=3}
   ];
 };
 game.upgrade = id => {
@@ -100,7 +100,7 @@ game.upgrade = id => {
   }
   else if (id==='stocker') S.stocker++;
   else { S[id] = true; if (id==='decor') game.rep(8); }
-  rebuild(); UI.beep(880,.3); UI.toast(`${u.name}: done!`, 'good'); game.save(); return true;
+  rebuild(); UI.beep(880,.3); UI.toast(`${u.name}: ho gaya!`, 'good'); game.save(); return true;
 };
 function rebuild(){
   // customers keep shopping: unit numbers never change when units are added
@@ -167,18 +167,18 @@ const loadSave = () => {
 // ---------- interaction ----------
 game.prompt = t => {
   if (!t) return '';
-  if (t.type==='computer') return 'E: order stock on the computer';
-  if (t.type==='carton') { const c = G.state.cartons[t.i]; return c ? `E: lift carton · ${c.n} × ${G.P[c.pid].name}` : ''; }
-  if (t.type==='godown' && G.carry) return `E: store ${G.carry.qty} × ${G.P[G.carry.pid].name} in the godown`;
-  if (t.type==='godown') return G.carry ? 'E: swap or pick other stock · Q: put carried goods back' : 'E: open the godown';
+  if (t.type==='computer') return 'E: computer se maal mangao';
+  if (t.type==='carton') { const c = G.state.cartons[t.i]; return c ? `E: carton uthao · ${c.n} × ${G.P[c.pid].name}` : ''; }
+  if (t.type==='godown' && G.carry) return `E: ${G.carry.qty} × ${G.P[G.carry.pid].name} godown mein rakho`;
+  if (t.type==='godown') return G.carry ? 'E: godown mein rakho' : 'E: godown kholo';
   if (t.type==='counter') {
     const c = G.customers.queue[0];
-    return c && c.spot===0 && !c.path.length ? `E: bill ${c.name}` : 'Billing counter: no customer waiting';
+    return c && c.spot===0 && !c.path.length ? `E: ${c.name} ka bill banao` : 'Billing counter: abhi koi grahak nahi';
   }
   const s = G.state.units[t.u].slots[t.s];
-  const name = s.pid ? `${G.P[s.pid].name} · ${s.qty}/${G.CAP} · ${R(G.state.prices[s.pid])}` : 'Empty space';
-  const act = G.carry ? `E: place ${G.P[G.carry.pid].name}` : s.pid ? 'E: restock from godown' : 'E: choose stock';
-  return `${name}<br>${act}${s.pid ? ' · F: price · Q: remove' : ''}`;
+  const name = s.pid ? `${G.P[s.pid].name} · ${s.qty}/${G.CAP} · ${R(G.state.prices[s.pid])}` : 'Khali jagah';
+  const act = G.carry ? `E: ${G.P[G.carry.pid].name} rakho` : s.pid ? 'E: godown se bharo' : 'E: maal chuno';
+  return `${name}<br>${act}${s.pid ? ' · F: daam · Q: hatao' : ''}`;
 };
 game.interact = (t, key='e') => {
   if (key==='q' && G.carry && (!t || t.type!=='slot')) return putAway();
@@ -196,7 +196,7 @@ game.interact = (t, key='e') => {
   if (key==='q') return game.clearSlot(t.u, t.s);
   if (!G.carry) {
     if (s.pid && G.state.godown[s.pid] > 0) game.take(s.pid);
-    else if (s.pid) UI.toast(`No ${G.P[s.pid].name} in the godown. Press B to buy.`, 'bad');
+    else if (s.pid) UI.toast(`Godown mein ${G.P[s.pid].name} nahi hai. Computer se mangao.`, 'bad');
     else UI.godown();
     if (!G.carry) return;
   }
@@ -229,7 +229,7 @@ game.start = state => {
   game.running = true; game.paused = false; UI.close();
   ['menu','pause'].forEach(i => $(i).classList.add('hidden')); $('hud').classList.remove('hidden');
   rebuild(); game.save(); UI.hud();
-  UI.toast('नमस्ते! Order stock on the computer. The truck unloads behind the shop.');
+  UI.toast('Namaste! Computer se maal mangao. Truck dukaan ke peeche utarega.');
 };
 
 game.tick = dt => {
@@ -250,15 +250,17 @@ game.tick = dt => {
 
 function frame(t){
   requestAnimationFrame(frame);
+  const fov = innerWidth < innerHeight ? 86 : 70;
+  if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const dt = Math.min(.05, (t-last)/1000 || 0); last = t;
   if (game.running && !game.paused) game.tick(dt);
   else if (!game.running) { camera.position.set(Math.sin(t/6000)*3, 3.8, 11); camera.rotation.set(-.15, Math.sin(t/6000)*.25, 0); }
-  if (!game.running || !game.paused) G.city.update(dt);
+  if (!game.running || !game.paused) { G.city.update(dt); G.decor.update(dt); }
   renderer.render(scene, camera);
 }
 
 function init(){
-  if (!window.THREE) throw new Error('Three.js did not load. Check your internet connection and reload the page.');
+  if (!window.THREE) throw new Error('Three.js load nahi hua. Internet check karke page reload karo.');
   Object.assign(G.settings, G.store.get('apnaMartSettings')||{});
   renderer = new THREE.WebGLRenderer({canvas:$('game'), antialias:true, powerPreference:'high-performance'});
   scene = G.scene = new THREE.Scene();
@@ -272,21 +274,21 @@ function init(){
 
   if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
   const saved = loadSave();
-  if (saved) { $('btn-continue').classList.remove('hidden'); $('btn-continue').textContent = `Continue (Day ${saved.day}, ${R(saved.money)})`; }
+  if (saved) { $('btn-continue').classList.remove('hidden'); $('btn-continue').textContent = `Aage khelo (Din ${saved.day}, ${R(saved.money)})`; }
   $('btn-continue').onclick = () => game.start(loadSave() || G.fresh());
   let armed = false;
   $('btn-new').onclick = () => {
-    if (loadSave() && !armed) { armed = true; $('btn-new').textContent = 'Click again to erase your save'; return; }
+    if (loadSave() && !armed) { armed = true; $('btn-new').textContent = 'Save mitane ke liye dobara dabao'; return; }
     game.start(G.fresh());
   };
   let armReset = false;
   $('btn-reset').onclick = () => {
-    if (!armReset) { armReset = true; $('btn-reset').textContent = 'Click again to confirm'; return; }
-    armReset = false; $('btn-reset').textContent = 'Restart from ₹1,000'; game.start(G.fresh());
+    if (!armReset) { armReset = true; $('btn-reset').textContent = 'Pakka? Dobara dabao'; return; }
+    armReset = false; $('btn-reset').textContent = '₹1,000 se dobara shuru'; game.start(G.fresh());
   };
   $('btn-resume').onclick = () => game.pause(false);
   $('btn-pause').onclick = () => game.pause(true);
-  $('btn-save').onclick = () => UI.toast(game.save() ? 'Game saved' : 'This browser blocked saving', 'good');
+  $('btn-save').onclick = () => UI.toast(game.save() ? 'Game save ho gaya' : 'Browser ne save rok diya', 'good');
   $('quality').onchange = e => game.setQuality(e.target.value);
   $('sound').onchange = e => { G.settings.sound = e.target.checked; G.store.set('apnaMartSettings', G.settings); };
   $('close').onclick = UI.close;

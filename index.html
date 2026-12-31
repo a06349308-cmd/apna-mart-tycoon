@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi-Latn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -12,17 +12,17 @@
 
 <div id="hud" class="hidden">
   <div id="stats">
-    <div class="chip money"><small>नकद Cash</small><b id="s-money">₹1,000</b></div>
-    <div class="chip"><small>Today's income</small><b id="s-income">₹0</b></div>
-    <div class="chip"><small>Today's expenses</small><b id="s-expense">₹0</b></div>
-    <div class="chip"><small>Reputation</small><b id="s-rep">★ 20</b></div>
-    <div class="chip"><small>Customers in / today</small><b id="s-cust">0 / 0</b></div>
+    <div class="chip money"><small>Paisa (Cash)</small><b id="s-money">₹1,000</b></div>
+    <div class="chip"><small>Aaj ki kamai</small><b id="s-income">₹0</b></div>
+    <div class="chip"><small>Aaj ka kharcha</small><b id="s-expense">₹0</b></div>
+    <div class="chip"><small>Izzat (Rating)</small><b id="s-rep">★ 20</b></div>
+    <div class="chip"><small>Grahak abhi / aaj</small><b id="s-cust">0 / 0</b></div>
     <div class="chip"><small id="s-day">Day 1</small><b id="s-time">9:00 AM</b></div>
   </div>
   <div id="actions">
-    <button data-open="buy">🛒 Buy stock</button>
-    <button data-open="inventory">📦 Inventory</button>
-    <button data-open="upgrades">🏗️ Grow</button>
+    <button data-open="buy">🛒 Maal mangao</button>
+    <button data-open="inventory">📦 Stock</button>
+    <button data-open="upgrades">🏗️ Dukaan badhao</button>
     <button id="btn-pause">⏸</button>
   </div>
   <div id="goal"></div>
@@ -40,35 +40,36 @@
   <div class="card center">
     <div class="rangoli">🪔</div>
     <h1>अपना मार्ट<br><span>APNA MART TYCOON</span></h1>
-    <p>Start with <b>₹1,000</b> and a tiny rented kirana shop. Build India's biggest supermarket.</p>
-    <div class="row"><button id="btn-continue" class="primary hidden">Continue</button><button id="btn-new" class="primary">New game</button></div>
+    <p><b>₹1,000</b> aur ek chhoti kiraye ki kirana dukaan se shuru karo. India ka sabse bada supermarket banao!</p>
+    <div class="row"><button id="btn-continue" class="primary hidden">Aage khelo</button><button id="btn-new" class="primary">Naya game</button></div>
     <div class="help">
-      <b>WASD</b> move · <b>Mouse</b> look (or drag) · <b>Shift</b> run · <b>E</b> interact · <b>F</b> set price · <b>Q</b> put back · <b>B / I / U</b> menus · <b>Esc</b> pause<br>
-      On a phone: left stick to move, drag to look, buttons to act.
+      <b>WASD</b> chalo · <b>Mouse</b> se dekho (ya drag) · <b>Shift</b> bhaago · <b>E</b> kaam karo · <b>F</b> daam badlo · <b>Q</b> wapas rakho · <b>B / I / U</b> menu · <b>Esc</b> roko<br>
+      Phone par: left stick se chalo, screen kheench kar dekho, button se kaam karo.
     </div>
   </div>
 </div>
 
 <div id="pause" class="screen hidden">
   <div class="card center">
-    <h2>Paused · विराम</h2>
+    <h2>Game ruka hua hai</h2>
     <label>Graphics
-      <select id="quality"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+      <select id="quality"><option value="low">Halka</option><option value="medium" selected>Theek</option><option value="high">Mast</option></select>
     </label>
-    <label><input type="checkbox" id="sound" checked> Sound</label>
-    <div class="row"><button id="btn-resume" class="primary">Resume</button><button id="btn-save">Save</button><button id="btn-reset" class="danger">Restart from ₹1,000</button></div>
+    <label><input type="checkbox" id="sound" checked> Awaaz</label>
+    <div class="row"><button id="btn-resume" class="primary">Chalu karo</button><button id="btn-save">Save karo</button><button id="btn-reset" class="danger">₹1,000 se dobara shuru</button></div>
   </div>
 </div>
 
 <div id="modal" class="screen hidden"><div class="card"><button id="close">✕</button><div id="modal-body"></div></div></div>
 
-<div id="error" class="screen hidden"><div class="card center"><h2>Could not start 3D</h2><p id="error-text"></p></div></div>
+<div id="error" class="screen hidden"><div class="card center"><h2>3D shuru nahi hua</h2><p id="error-text"></p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/world.js"></script>
 <script src="js/customers.js"></script>
 <script src="js/city.js"></script>
+<script src="js/decor.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/player.js"></script>
 <script src="js/game.js"></script>

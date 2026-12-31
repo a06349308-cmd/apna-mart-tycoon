@@ -104,7 +104,7 @@ function nextItem(c){
       c.face = pos.r + Math.PI; return;
     }
     C.say(c, `Bhaiya, ${p.name} hai kya?`);
-    G.game.rep(-.4); G.ui.toast(`${c.name} asked for ${p.name}: not on the shelf`, 'bad');
+    G.game.rep(-.4); G.ui.toast(`${c.name} ne ${p.name} maanga, shelf par nahi tha`, 'bad');
   }
   if (c.items.length) { c.state = 'queue'; C.queue.push(c); c.spot = -1; }
   else leave(c, 'Kuch nahi mila…');
@@ -174,7 +174,7 @@ C.update = dt => {
       }
       if (G.ui.billing !== c && (c.patience -= dt*(i===0?1:.5)) <= 0) {
         G.game.returnItems(c); G.game.rep(-2); leave(c, 'Bahut der ho gayi!');
-        G.ui.toast(`${c.name} left without paying: the queue was too slow`, 'bad');
+        G.ui.toast(`${c.name} bina khareede chala gaya, line bahut dheemi thi`, 'bad');
       }
     } else if (c.state === 'leave') {
       moving = walk(c, dt);

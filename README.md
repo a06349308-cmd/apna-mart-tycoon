@@ -29,6 +29,7 @@ Progress is saved in the browser's localStorage (per browser and per website add
 - `js/world.js`     3D shop, street, shelves, products
 - `js/customers.js` customer characters and path finding
 - `js/city.js`      neighbour shops, traffic, people, delivery truck
+- `js/decor.js`     roof, fans, shop decoration, loading yard
 - `js/ui.js`        menus, billing, UPI simulation, receipts
 - `js/player.js`    first-person and touch controls
 - `js/game.js`      rules, upgrades, staff, day cycle, saving

@@ -149,6 +149,7 @@ W.rebuild = state => {
   buildCounter(g, state, w);
   buildComputer(g, w);
   G.city.build(g, state, w, d);
+  G.decor.build(g, state, w, d);
 
   // Godown (storeroom stock) in the front-left corner
   const gx = -w/2+.6, gz = -.75;
