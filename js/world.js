@@ -63,7 +63,7 @@ function productMesh(pid){
 // Where shop unit number i stands. Back wall fills first, then side walls, then centre aisles.
 function positions(level){
   const L = G.LEVELS[level], W = L.w, D = L.d, out = [];
-  for (let x = -W/2+1.2; x <= W/2-1.0; x += 1.9) out.push({x, z:-D+.35, r:0});
+  for (let x = -W/2+1.2; x <= W/2-2.35; x += 1.9) out.push({x, z:-D+.35, r:0});
   for (let z = -2.4; z >= -(D-1.9); z -= 1.9) out.push({x:-W/2+.35, z, r:Math.PI/2});
   for (let z = -4.6; z >= -(D-1.9); z -= 1.9) out.push({x:W/2-.35, z, r:-Math.PI/2});
   for (let x = -W/2+3.3, col = 0; x <= W/2-3.8; x += 2.3, col++)
@@ -75,7 +75,7 @@ const W = G.world = {interact:[], colliders:[], unitViews:[], group:null, positi
 
 W.init = scene => {
   W.scene = scene;
-  hitMat = new THREE.MeshBasicMaterial({visible:false});
+  hitMat = W.hitMat = new THREE.MeshBasicMaterial({visible:false});
   scene.add(new THREE.HemisphereLight(0xfff4e0, 0x66554a, 0.85));
   const sun = new THREE.DirectionalLight(0xffffff, 0.45); sun.position.set(4,10,6); scene.add(sun);
 };
@@ -102,7 +102,14 @@ W.rebuild = state => {
 
   // Walls with a 2.4 m doorway
   const wall = lam('#f3d9a4'), trim = lam('#b5432c'), H = 3;
-  mesh(g, box(w+.3,H,.15), wall, 0,H/2,-d-.07);
+  // back wall with a door to the delivery yard
+  const door = W.backDoor = w/2-.75;
+  [[-w/2-.15, door-.65], [door+.65, w/2+.15]].forEach(([a,b]) => {
+    mesh(g, box(b-a,H,.15), wall, (a+b)/2,H/2,-d-.07);
+    collide((a+b)/2, -d-.07, b-a, .15);
+  });
+  mesh(g, box(1.3,.7,.15), wall, door,2.65,-d-.07);
+  sign(g, ['पीछे · BACK','LOADING'], '#14213d','#ffffff', 1.2,.45, door,2.6,-d+.04);
   [-1,1].forEach(s => mesh(g, box(.15,H,d), wall, s*(w/2+.07),H/2,-d/2));
   const side = (w-2.4)/2;
   [-1,1].forEach(s => {
@@ -140,6 +147,8 @@ W.rebuild = state => {
 
   buildStreet(g, w);
   buildCounter(g, state, w);
+  buildComputer(g, w);
+  G.city.build(g, state, w, d);
 
   // Godown (storeroom stock) in the front-left corner
   const gx = -w/2+.6, gz = -.75;
@@ -173,6 +182,7 @@ W.rebuild = state => {
     collide(p.x, p.z, side ? .5 : 1.72, side ? 1.72 : .5);
     u.slots.forEach((_,k) => W.refreshSlot(state,i,k));
   });
+  G.city.cartons();
 };
 
 function canvasTexOnce(key,size,draw){
@@ -209,6 +219,17 @@ function buildCounter(g, state, w){
   W.counter = {x, z};
 }
 
+function buildComputer(g, w){
+  const x = w/2-.55, z = -.36;
+  mesh(g, box(.85,.06,.45), lam('#6d4c41'), x,.8,z);
+  [-.36,.36].forEach(o => mesh(g, box(.06,.8,.4), lam('#4e342e'), x+o,.4,z));
+  mesh(g, box(.56,.36,.04), lam('#101820'), x,1.12,z+.12);
+  mesh(g, box(.5,.3,.01), label(['💻 माल ऑर्डर','ORDER STOCK'],'#0d47a1','#ffffff',256,150), x,1.12,z+.09).rotation.y = Math.PI;
+  mesh(g, box(.34,.02,.14), lam('#cfd8dc'), x,.845,z-.08);
+  hit(g, .8,.6,.45, x,1.05,z, {type:'computer'});
+  collide(x,z,.85,.45);
+}
+
 function buildStreet(g, w){
   const names = [['शर्मा स्वीट्स','SHARMA SWEETS'],['गुप्ता क्लॉथ हाउस','GUPTA CLOTH HOUSE'],['राजू चाय','RAJU TEA'],['मोबाइल रिपेयर','MOBILE REPAIR'],['वर्मा मेडिकल','VERMA MEDICAL']];
   const cols = ['#f48fb1','#80cbc4','#ffcc80','#b39ddb','#a5d6a7'];
@@ -219,12 +240,6 @@ function buildStreet(g, w){
     mesh(g, box(1.6,2,.05), lam('#4e342e'), x,1,11.98);
     [-1.6,1.6].forEach(o => mesh(g, box(.8,.8,.05), lam('#81d4fa'), x+o,3.6+(i%3)*.3,11.98));
   });
-  // auto-rickshaw
-  const a = new THREE.Group(); a.position.set(w/2+1.5,0,5); g.add(a);
-  mesh(a, box(1.9,.7,1.2), lam('#2e7d32'), 0,.6,0);
-  mesh(a, box(1.5,.8,1.15), lam('#263238'), -.1,1.3,0);
-  mesh(a, box(1.7,.16,1.3), lam('#fdd835'), -.1,1.8,0);
-  [[.75,0],[-.65,.6],[-.65,-.6]].forEach(v => { const t = mesh(a, cyl(.27,.27,.14,12), lam('#111111'), v[0],.27,v[1]); t.rotation.x = Math.PI/2; });
   // trees and electric poles
   [-w/2-2.5, w/2+4.5].forEach(x => { mesh(g, cyl(.12,.18,1.8,8), lam('#6d4c41'), x,.9,3.3); mesh(g, sph(.9), lam('#388e3c'), x,2.3,3.3); });
   [-12,12].forEach(x => mesh(g, cyl(.07,.09,5,8), lam('#757575'), x,2.5,4));

@@ -6,7 +6,8 @@ P.reset = () => { P.x = 0; P.z = -2.2; P.yaw = 0; P.pitch = -.12; P.keys = {}; }
 
 function blocked(x,z){
   const {w,d} = G.world.size, r = .27;
-  if (z > 4 || z < -d+r) return true;
+  if (z > 4 || z < -d-6+r) return true;
+  if (z < -d && Math.abs(x) > w/2-r) return true;
   if (z < .2 && Math.abs(x) > w/2-r) return true;
   if (Math.abs(x) > w/2+5) return true;
   return G.world.colliders.some(c => x > c.x1-r && x < c.x2+r && z > c.z1-r && z < c.z2+r);

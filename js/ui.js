@@ -58,11 +58,11 @@ UI.buy = () => {
   const S = G.state;
   const list = G.PRODUCTS.map(p => {
     const locked = p.level > S.level ? `Unlocks at ${G.LEVELS[p.level].name}` : p.cold && !hasFridge() ? 'Buy a fridge first' : '';
-    return row(p, `<b>${p.name}</b> · ${p.hi}<small>Buy ${R(p.cost)} · Sell ${R(S.prices[p.id])} · Profit ${R(S.prices[p.id]-p.cost)} each · Stock ${shelfQty(p.id)} shelf + ${S.godown[p.id]||0} godown</small>`,
+    return row(p, `<b>${p.name}</b> · ${p.hi}<small>Buy ${R(p.cost)} · Sell ${R(S.prices[p.id])} · Profit ${R(S.prices[p.id]-p.cost)} each · Stock ${shelfQty(p.id)} shelf + ${S.godown[p.id]||0} godown + ${[...S.orders,...S.cartons].filter(o => o.pid===p.id).reduce((a,o) => a+o.n,0)} coming</small>`,
       locked ? `<small>🔒 ${locked}</small>` : [5,20].map(n => `<button data-buy="${p.id}" data-n="${n}" ${S.money < p.cost*n ? 'disabled' : ''}>+${n} (${R(p.cost*n)})</button>`).join(''));
   }).join('');
   const broke = S.money < 100 && !S.loan;
-  UI.show('buy', tabs('buy') + `<p>Wholesale delivery goes to your <b>godown</b> (front-left corner). Pick it up there and place it on a shelf.</p>
+  UI.show('buy', tabs('buy') + `<p>A truck unloads your order <b>behind the shop</b>. Lift each carton (E), then take it to the godown or a shelf.</p>
     ${broke ? '<p><button class="primary" id="loan">Take ₹500 udhaar from the wholesaler</button></p>' : ''}<div class="list">${list}</div>`);
   bindTabs();
   on('[data-buy]', e => { G.game.buy(e.dataset.buy, +e.dataset.n); UI.buy(); });

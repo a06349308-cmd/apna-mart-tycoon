@@ -40,7 +40,7 @@ G.WAGE = {cashier:200, stocker:150};
 G.fresh = () => ({
   v:1, money:1000, day:1, time:9*60, income:0, expense:0, rep:20, served:0, todayServed:0, lifetime:0,
   level:0, pos:false, soundbox:false, decor:false, cashier:false, stocker:0, loan:0,
-  godown:{biscuit:2, soap:2},
+  godown:{biscuit:2, soap:2}, orders:[], cartons:[],
   prices:Object.fromEntries(G.PRODUCTS.map(p => [p.id, p.mrp])),
   units:[
     {type:'shelf', slots:[['parle',8],['maggi',6],['kurkure',6],['lays',4],['biscuit',4],['bread',3]].map(([pid,qty])=>({pid,qty}))},

@@ -17,7 +17,7 @@ To avoid relying on the CDN, download `three.min.js` r128 into `js/` and change 
 
 ## How to play
 1. Serve customers: stand behind the billing counter, look at it, press E. Scan, then take cash (count change) or UPI.
-2. Buy stock (B). It arrives in the godown, the cartons in the front-left corner.
+2. Order stock on the computer beside the counter (or press B). A truck unloads cartons in the yard behind the shop. Lift each with E and store it in the godown (front-left) or put it on a shelf.
 3. Look at a shelf space and press E to restock. F sets the price, Q removes a product.
 4. Grow (U): shelves, fridges, workers, POS, and four expansions up to Bharat Mega Mart.
 5. The shop closes at 9 PM; rent and wages are paid. A day lasts about 6 minutes.
@@ -28,6 +28,7 @@ Progress is saved in the browser's localStorage (per browser and per website add
 - `js/data.js`      products, prices, shop levels, starting state (change the balance here)
 - `js/world.js`     3D shop, street, shelves, products
 - `js/customers.js` customer characters and path finding
+- `js/city.js`      neighbour shops, traffic, people, delivery truck
 - `js/ui.js`        menus, billing, UPI simulation, receipts
 - `js/player.js`    first-person and touch controls
 - `js/game.js`      rules, upgrades, staff, day cycle, saving

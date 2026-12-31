@@ -11,8 +11,8 @@ game.rep = d => G.state.rep = Math.max(0, Math.min(100, G.state.rep + d));
 game.buy = (pid,n) => {
   const S = G.state, p = G.P[pid], cost = p.cost*n;
   if (p.level > S.level || S.money < cost || (p.cold && !S.units.some(u => u.type==='fridge'))) return false;
-  spend(cost); S.godown[pid] = (S.godown[pid]||0) + n;
-  UI.beep(520); UI.toast(`${n} × ${p.name} delivered to the godown`, 'good'); game.save(); return true;
+  spend(cost); S.orders.push({pid, n});
+  UI.beep(520); UI.toast(`${n} × ${p.name} ordered. The truck will bring it to the back.`, 'good'); game.save(); return true;
 };
 game.loan = () => {
   const S = G.state; if (S.loan || S.money >= 100) return;
@@ -25,6 +25,13 @@ game.setPrice = (pid,v) => {
   game.save();
 };
 const toGodown = (pid,n) => { G.state.godown[pid] = (G.state.godown[pid]||0)+n; };
+game.lift = i => {
+  const c = G.state.cartons[i]; if (!c) return;
+  if (G.carry) { UI.toast('Your hands are full. Put it in the godown first.', 'bad'); return; }
+  G.state.cartons.splice(i,1); G.carry = {pid:c.pid, qty:c.n, box:true};
+  G.city.cartons(); showHeld(); UI.beep(440); game.save();
+};
+const putAway = () => { toGodown(G.carry.pid, G.carry.qty); G.carry = null; showHeld(); UI.beep(600); UI.toast('Stored in the godown', 'good'); game.save(); };
 game.take = pid => {
   if (G.carry) toGodown(G.carry.pid, G.carry.qty);
   const n = Math.min(G.CAP, G.state.godown[pid]||0);
@@ -113,6 +120,7 @@ function staff(dt){
   } else cashT = 0;
   if (!S.stocker || (workT += dt) < 6/S.stocker) return;
   workT = 0;
+  if (S.cartons.length) { const c = S.cartons.shift(); toGodown(c.pid, c.n); G.city.cartons(); return; }
   const all = S.units.flatMap((un,u) => un.slots.map((s,k) => ({s,u,k,type:un.type})));
   let job = all.filter(a => a.s.pid && a.s.qty < G.CAP && S.godown[a.s.pid] > 0).sort((a,b) => a.s.qty-b.s.qty)[0];
   if (!job) {
@@ -132,6 +140,7 @@ game.endDay = () => {
   const S = G.state;
   G.customers.list.forEach(game.returnItems); G.customers.clear();
   if (UI.open) UI.close();
+  S.cartons.push(...S.orders.splice(0)); G.city.reset(); G.city.truck.mesh.position.x = 40; G.city.cartons();
   const rent = G.LEVELS[S.level].rent, wages = (S.cashier?G.WAGE.cashier:0) + S.stocker*G.WAGE.stocker;
   const report = {day:S.day, income:S.income, spent:S.expense, rent, wages, served:S.todayServed, repaid:S.loan};
   S.money -= rent + wages + S.loan; S.loan = 0;
@@ -158,6 +167,9 @@ const loadSave = () => {
 // ---------- interaction ----------
 game.prompt = t => {
   if (!t) return '';
+  if (t.type==='computer') return 'E: order stock on the computer';
+  if (t.type==='carton') { const c = G.state.cartons[t.i]; return c ? `E: lift carton · ${c.n} × ${G.P[c.pid].name}` : ''; }
+  if (t.type==='godown' && G.carry) return `E: store ${G.carry.qty} × ${G.P[G.carry.pid].name} in the godown`;
   if (t.type==='godown') return G.carry ? 'E: swap or pick other stock · Q: put carried goods back' : 'E: open the godown';
   if (t.type==='counter') {
     const c = G.customers.queue[0];
@@ -169,9 +181,11 @@ game.prompt = t => {
   return `${name}<br>${act}${s.pid ? ' · F: price · Q: remove' : ''}`;
 };
 game.interact = (t, key='e') => {
-  if (key==='q' && G.carry && (!t || t.type!=='slot')) { toGodown(G.carry.pid, G.carry.qty); G.carry = null; showHeld(); return; }
+  if (key==='q' && G.carry && (!t || t.type!=='slot')) return putAway();
   if (!t) return;
-  if (t.type==='godown') { if (key==='e') UI.godown(); return; }
+  if (t.type==='godown') { if (key==='e') G.carry ? putAway() : UI.godown(); return; }
+  if (t.type==='computer') { if (key==='e') UI.buy(); return; }
+  if (t.type==='carton') { if (key==='e') game.lift(t.i); return; }
   if (t.type==='counter') {
     const c = G.customers.queue[0];
     if (key==='e' && c && c.spot===0 && !c.path.length) UI.startBill(c);
@@ -211,18 +225,18 @@ game.pause = p => {
   if (p) { game.save(); if (document.pointerLockElement) document.exitPointerLock(); }
 };
 game.start = state => {
-  G.state = state; G.carry = null; showHeld(); G.customers.clear(); G.player.reset();
+  G.state = state; G.carry = null; showHeld(); G.customers.clear(); G.player.reset(); G.city.reset();
   game.running = true; game.paused = false; UI.close();
   ['menu','pause'].forEach(i => $(i).classList.add('hidden')); $('hud').classList.remove('hidden');
   rebuild(); game.save(); UI.hud();
-  UI.toast('नमस्ते! Customers are coming. Serve them at the billing counter.');
+  UI.toast('नमस्ते! Order stock on the computer. The truck unloads behind the shop.');
 };
 
 game.tick = dt => {
   const S = G.state;
   if (UI.open !== 'dayend') {
     S.time += dt*2;                       // 9 AM to 9 PM takes 6 minutes
-    G.customers.update(dt); staff(dt);
+    G.customers.update(dt); staff(dt); G.city.delivery(dt);
     if (S.time >= 21*60) game.endDay();
   }
   if (!UI.open) G.player.update(dt, camera);
@@ -238,7 +252,8 @@ function frame(t){
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (t-last)/1000 || 0); last = t;
   if (game.running && !game.paused) game.tick(dt);
-  else if (!game.running) { camera.position.set(Math.sin(t/6000)*3, 2.6, 9); camera.rotation.set(-.08, Math.sin(t/6000)*.3, 0); }
+  else if (!game.running) { camera.position.set(Math.sin(t/6000)*3, 3.8, 11); camera.rotation.set(-.15, Math.sin(t/6000)*.25, 0); }
+  if (!game.running || !game.paused) G.city.update(dt);
   renderer.render(scene, camera);
 }
 
