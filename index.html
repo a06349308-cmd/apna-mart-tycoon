@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>APNA MART TYCOON</title>
+<meta name="claude:search" content="APNA MART TYCOON is a first-person 3D Indian kirana shop simulator. The player stocks shelves, sets prices, bills customers with cash or simulated UPI, and grows the shop into a supermarket.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="stats">
+    <div class="chip money"><small>नकद Cash</small><b id="s-money">₹1,000</b></div>
+    <div class="chip"><small>Today's income</small><b id="s-income">₹0</b></div>
+    <div class="chip"><small>Today's expenses</small><b id="s-expense">₹0</b></div>
+    <div class="chip"><small>Reputation</small><b id="s-rep">★ 20</b></div>
+    <div class="chip"><small>Customers in / today</small><b id="s-cust">0 / 0</b></div>
+    <div class="chip"><small id="s-day">Day 1</small><b id="s-time">9:00 AM</b></div>
+  </div>
+  <div id="actions">
+    <button data-open="buy">🛒 Buy stock</button>
+    <button data-open="inventory">📦 Inventory</button>
+    <button data-open="upgrades">🏗️ Grow</button>
+    <button id="btn-pause">⏸</button>
+  </div>
+  <div id="goal"></div>
+  <div id="crosshair"></div>
+  <div id="prompt"></div>
+  <div id="carry"></div>
+  <div id="toasts"></div>
+  <div id="touch">
+    <div id="joy"><div id="knob"></div></div>
+    <div id="tbtns"><button id="t-e">E</button><button id="t-f">₹</button><button id="t-q">Q</button></div>
+  </div>
+</div>
+
+<div id="menu" class="screen">
+  <div class="card center">
+    <div class="rangoli">🪔</div>
+    <h1>अपना मार्ट<br><span>APNA MART TYCOON</span></h1>
+    <p>Start with <b>₹1,000</b> and a tiny rented kirana shop. Build India's biggest supermarket.</p>
+    <div class="row"><button id="btn-continue" class="primary hidden">Continue</button><button id="btn-new" class="primary">New game</button></div>
+    <div class="help">
+      <b>WASD</b> move · <b>Mouse</b> look (or drag) · <b>Shift</b> run · <b>E</b> interact · <b>F</b> set price · <b>Q</b> put back · <b>B / I / U</b> menus · <b>Esc</b> pause<br>
+      On a phone: left stick to move, drag to look, buttons to act.
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="card center">
+    <h2>Paused · विराम</h2>
+    <label>Graphics
+      <select id="quality"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+    </label>
+    <label><input type="checkbox" id="sound" checked> Sound</label>
+    <div class="row"><button id="btn-resume" class="primary">Resume</button><button id="btn-save">Save</button><button id="btn-reset" class="danger">Restart from ₹1,000</button></div>
+  </div>
+</div>
+
+<div id="modal" class="screen hidden"><div class="card"><button id="close">✕</button><div id="modal-body"></div></div></div>
+
+<div id="error" class="screen hidden"><div class="card center"><h2>Could not start 3D</h2><p id="error-text"></p></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/customers.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/player.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
