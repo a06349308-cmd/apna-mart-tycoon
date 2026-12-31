@@ -92,10 +92,11 @@ W.rebuild = state => {
   const L = G.LEVELS[state.level], w = L.w, d = L.d;
   W.size = {w,d};
 
-  // Floor, road and footpath
-  mesh(g, box(w,.1,d), lam('#d8c3a0'), 0,-.05,-d/2);
-  for (let x = -w/2+1; x < w/2; x += 1) mesh(g, box(.015,.005,d), lam('#bda583'), x,.003,-d/2);
-  for (let z = -1; z > -d; z -= 1) mesh(g, box(w,.005,.015), lam('#bda583'), 0,.003,z);
+  // Zameen everywhere (below roads and buildings), then the tiled shop floor
+  mesh(g, box(120,.1,80), lam('#8f7a5e'), 0,-.22,-10);
+  mesh(g, box(w,.1,d), floorMat(w,d), 0,-.05,-d/2);
+  mesh(g, box(1.3,.1,.3), lam('#8d4b32'), w/2-.75,-.049,-d-.07);   // back door step
+  mesh(g, box(2.4,.1,.3), lam('#8d4b32'), 0,-.049,.02);            // front door step
   mesh(g, box(60,.1,4), lam('#9e948a'), 0,-.08,2);
   mesh(g, box(60,.1,7), lam('#4a4a4f'), 0,-.1,7.5);
   for (let x = -28; x < 30; x += 4) mesh(g, box(1.6,.02,.14), lam('#f5f0d0'), x,-.04,7.5);
@@ -185,6 +186,21 @@ W.rebuild = state => {
   });
   G.city.cartons();
 };
+
+// Marble-style tiles with a red border, drawn once per shop size
+function floorMat(w,d){
+  const key = 'floor'+w+'x'+d, px = 64, t = 48;
+  if (!tex[key]) tex[key] = new THREE.MeshLambertMaterial({map:canvasTex(w*px, d*px, (x,W,H) => {
+    for (let i = 0; i*t < W; i++) for (let j = 0; j*t < H; j++) {
+      x.fillStyle = (i+j)%2 ? '#e9dcc3' : '#cdb592'; x.fillRect(i*t,j*t,t,t);
+      x.fillStyle = 'rgba(120,90,60,.12)';
+      for (let k = 0; k < 5; k++) x.fillRect(i*t+(i*13+k*17)%(t-6), j*t+(j*11+k*23)%(t-6), 5, 2);
+      x.strokeStyle = '#9c8362'; x.lineWidth = 2; x.strokeRect(i*t,j*t,t,t);
+    }
+    x.strokeStyle = '#9b3d28'; x.lineWidth = 14; x.strokeRect(16,16,W-32,H-32);
+  })});
+  return tex[key];
+}
 
 function canvasTexOnce(key,size,draw){
   return tex[key] || (tex[key] = new THREE.MeshBasicMaterial({map:canvasTex(size,size,draw), transparent:true}));
